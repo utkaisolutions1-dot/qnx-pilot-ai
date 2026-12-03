@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QNX-Pilot AI — Engineering Studio IDE</title>
+
+  <!-- Typography: Plus Jakarta Sans + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- CodeMirror 5 (graceful fallback to monospace textarea if offline) -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css"
+  />
+
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. Top Header Bar (56px on #000000 canvas) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="3" />
+              <rect x="9" y="9" width="6" height="6" rx="1" />
+              <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 15h3M1 9h3M1 15h3" />
+            </svg>
+          </div>
+          <span class="brand-title">QNX-Pilot AI</span>
+        </div>
+      </div>
+
+      <!-- Center: Pill-Shaped AI Copilot Command Bar -->
+      <div class="topbar-center">
+        <form id="aiCommandForm" class="command-bar" autocomplete="off">
+          <span class="command-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z" />
+            </svg>
+          </span>
+          <input
+            id="aiPromptInput"
+            class="command-input"
+            type="text"
+            placeholder="Ask QNX Copilot: e.g., Create a 2-thread SCHED_FIFO IPC demo..."
+            aria-label="Ask QNX Copilot to generate QNX 8.0 C code"
+          />
+          <span
+            id="aiRulesTag"
+            class="rules-pill"
+            title="Grounded in backend/qnx_rules.md — QNX Neutrino 8.0 native C constraints (qcc, no -lpthread, native IPC, slog2)"
+          >
+            qnx_rules.md · <span id="aiProviderShort">Zero-Key</span>
+          </span>
+          <button
+            id="btnAiGenerate"
+            class="command-submit"
+            type="submit"
+            title="Generate QNX 8.0 C Code (Enter)"
+            aria-label="Generate QNX 8.0 C Code"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="M13 5l7 7-7 7" />
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <!-- Right: Interactive Connection Pill + Circular Settings Button -->
+      <div class="topbar-right">
+        <button
+          id="btnConnectionPill"
+          class="conn-pill conn-disconnected"
+          type="button"
+          title="Click to test QNX 8.0 SSH connection"
+        >
+          <span class="conn-dot"></span>
+          <span id="connectionText">Disconnected</span>
+        </button>
+
+        <button
+          id="btnOpenSettingsTop"
+          class="circle-icon-btn"
+          type="button"
+          title="Settings (SSH &amp; AI Provider)"
+          aria-label="Open Settings"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Middle Floating Studio Grid -->
+    <div id="studioWorkspace" class="studio-workspace">
+      <!-- 2. Compact Left Dock (68px floating panel) -->
+      <aside class="left-dock" aria-label="Templates and Workspace Dock">
+        <button
+          id="btnToggleTemplatesDrawer"
+          class="dock-icon-btn"
+          type="button"
+          title="Workspace &amp; QNX 8.0 Starter Templates"
+          aria-label="Toggle Templates Overview"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            <path d="M8 7h8M8 11h5" />
+          </svg>
+        </button>
+
+        <button
+          id="btnNewFile"
+          class="dock-plus-btn"
+          type="button"
+          title="New blank QNX 8.0 C file"
+          aria-label="New blank C file"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+
+        <div class="dock-divider" aria-hidden="true"></div>
+
+        <div id="dockTemplateTiles" class="dock-tiles" aria-label="Starter Templates">
+          <!-- Populated dynamically from /api/templates -->
+        </div>
+      </aside>
+
+      <!-- 3. Center Main Panel (flexible width, ambient top gradient) -->
+      <main id="centerPanel" class="center-panel ambient-idle">
+        <!-- Top Filter Pills Row -->
+        <div class="center-header">
+          <div class="filter-pills" role="tablist" aria-label="Workspace View Filter">
+            <button class="filter-pill active" data-view="editorView" type="button" role="tab" aria-selected="true">
+              All / Editor
+            </button>
+            <button class="filter-pill" data-view="templatesView" type="button" role="tab" aria-selected="false">
+              C Templates
+            </button>
+            <button class="filter-pill" data-view="telemetryView" type="button" role="tab" aria-selected="false">
+              RTOS Telemetry
+            </button>
+            <button class="filter-pill" data-view="slogView" type="button" role="tab" aria-selected="false">
+              slog2 Logs
+            </button>
+          </div>
+        </div>
+
+        <!-- Dismissible AI Copilot Generation Notice -->
+        <div id="aiGenerateBanner" class="ai-banner hidden">
+          <div class="ai-banner-content">
+            <span class="ai-banner-badge">Copilot</span>
+            <span id="aiGenerateNote" class="ai-banner-text"></span>
+          </div>
+          <button id="btnCloseAiBanner" class="icon-close-btn" type="button" title="Dismiss" aria-label="Dismiss AI note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- View A: All / Editor -->
+        <section id="editorView" class="center-view active">
+          <div class="editor-tabbar">
+            <div class="editor-file-pill">
+              <span class="file-dot"></span>
+              <span id="activeFilename" class="file-name">01_hello_qnx.c</span>
+            </div>
+            <span id="compilerFlagsBadge" class="compiler-flag-pill" title="Detected qcc compilation flags">
+              qcc -Vgcc_ntox86_64
+            </span>
+          </div>
+
+          <div class="editor-wrap">
+            <textarea id="codeEditor" spellcheck="false" aria-label="QNX C Source Code Editor"></textarea>
+          </div>
+        </section>
+
+        <!-- View B: C Templates Overview -->
+        <section id="templatesView" class="center-view">
+          <div class="view-heading">
+            <div>
+              <h2>QNX Neutrino 8.0 Starter Templates</h2>
+              <p>Select a curated template to load into the editor and run on your QEMU target.</p>
+            </div>
+            <button id="btnNewFileFromTemplates" class="studio-btn studio-btn-secondary" type="button">
+              + Blank C File
+            </button>
+          </div>
+          <div id="templateCardsGrid" class="template-cards-grid">
+            <div class="empty-state">Loading QNX 8.0 templates...</div>
+          </div>
+        </section>
+
+        <!-- View C: Expanded RTOS Telemetry (pidin) -->
+        <section id="telemetryView" class="center-view">
+          <div class="view-heading">
+            <div>
+              <h2>Microkernel RTOS Telemetry</h2>
+              <p>Live process and thread scheduling state from <code>pidin info</code> &amp; <code>pidin -F "%a %b %N %p %J"</code>.</p>
+            </div>
+            <div class="view-actions">
+              <button id="btnRefreshTelemetryMain" class="studio-btn studio-btn-secondary" type="button">
+                Refresh Telemetry
+              </button>
+              <button id="btnAnalyzeTelemetryMain" class="studio-btn studio-btn-secondary" type="button">
+                Analyze with AI
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-tile">
+              <span class="kpi-label">Free / Total RAM</span>
+              <span id="kpiMemoryMain" class="kpi-val">—</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">Processes</span>
+              <span id="kpiProcsMain" class="kpi-val">—</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">Threads</span>
+              <span id="kpiThreadsMain" class="kpi-val">—</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">vCPUs</span>
+              <span id="kpiCpusMain" class="kpi-val">—</span>
+            </div>
+          </div>
+
+          <div id="telemetryAiPanelMain" class="ai-inline-card hidden">
+            <div class="ai-inline-header">
+              <span>AI RTOS Health Analysis</span>
+              <button id="btnCloseTelemetryAiMain" class="icon-close-btn" type="button" title="Dismiss">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div id="telemetryAiBodyMain" class="ai-inline-body"></div>
+          </div>
+
+          <div class="table-card table-card-full">
+            <table class="studio-table">
+              <thead>
+                <tr>
+                  <th>PID</th>
+                  <th>TID</th>
+                  <th>Process</th>
+                  <th>Priority</th>
+                  <th>State</th>
+                </tr>
+              </thead>
+              <tbody id="threadsTableBodyMain">
+                <tr>
+                  <td colspan="5" class="muted-cell">Click "Refresh Telemetry" to query live QNX 8.0 threads.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- View D: Expanded slog2 Logs -->
+        <section id="slogView" class="center-view">
+          <div class="view-heading">
+            <div>
+              <h2>Structured System Logs (slog2info)</h2>
+              <p>Recent structured QNX 8.0 system buffer output from <code>slog2info -t</code>.</p>
+            </div>
+            <div class="view-actions">
+              <button id="btnRefreshSlogMain" class="studio-btn studio-btn-secondary" type="button">
+                Refresh Logs
+              </button>
+              <button id="btnAnalyzeSlogMain" class="studio-btn studio-btn-secondary" type="button">
+                Analyze with AI
+              </button>
+            </div>
+          </div>
+
+          <div id="slogAiPanelMain" class="ai-inline-card hidden">
+            <div class="ai-inline-header">
+              <span>AI Telemetry &amp; Log Analysis</span>
+              <button id="btnCloseSlogAiMain" class="icon-close-btn" type="button" title="Dismiss">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div id="slogAiBodyMain" class="ai-inline-body"></div>
+          </div>
+
+          <div class="terminal-card terminal-card-full">
+            <pre id="slog2OutputMain" class="terminal-pre terminal-slog">Click "Refresh Logs" to fetch live slog2info output from QNX 8.0.</pre>
+          </div>
+        </section>
+      </main>
+
+      <!-- 4. Right Output & Telemetry Panel (380px collapsible floating panel) -->
+      <aside id="rightPanel" class="right-panel" aria-label="Output and Telemetry">
+        <div class="right-panel-header">
+          <h2>Output &amp; Telemetry</h2>
+          <button id="btnClearOutput" class="text-action-btn" type="button">Clear</button>
+        </div>
+
+        <div class="right-panel-scroll">
+          <!-- Top Section: Output & Build Diagnostics -->
+          <div class="panel-block">
+            <div class="metrics-row">
+              <div class="metric-pill">
+                <span class="m-label">Status</span>
+                <span id="metricStatus" class="m-val">Ready</span>
+              </div>
+              <div class="metric-pill">
+                <span class="m-label">Compile</span>
+                <span id="metricCompileMs" class="m-val">—</span>
+              </div>
+              <div class="metric-pill">
+                <span class="m-label">Run</span>
+                <span id="metricRunMs" class="m-val">—</span>
+              </div>
+              <div class="metric-pill">
+                <span class="m-label">Exit</span>
+                <span id="metricExitCode" class="m-val">—</span>
+              </div>
+            </div>
+
+            <!-- AI Fix / Explain Result Card -->
+            <div id="aiFixPanel" class="ai-inline-card hidden">
+              <div class="ai-inline-header">
+                <span>AI Root Cause &amp; Fix</span>
+                <div class="ai-inline-actions">
+                  <button id="btnApplyFix" class="apply-fix-btn hidden" type="button">
+                    Apply Fixed Code
+                  </button>
+                  <button id="btnCloseFix" class="icon-close-btn" type="button" title="Dismiss">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 6L6 18M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div id="aiFixExplanation" class="ai-inline-body"></div>
+            </div>
+
+            <div class="terminal-card">
+              <div class="terminal-label">Program Output (stdout)</div>
+              <pre id="programStdout" class="terminal-pre">Click "COMPILE &amp; RUN" (or press Ctrl+Enter) to compile with qcc and execute on QNX 8.0.</pre>
+            </div>
+
+            <div class="terminal-card">
+              <div class="terminal-label">Build Diagnostics (qcc / stderr)</div>
+              <pre id="buildDiagnostics" class="terminal-pre terminal-dim">Waiting for build...</pre>
+            </div>
+          </div>
+
+          <!-- Bottom Section: Live Microkernel Telemetry -->
+          <div class="panel-block telemetry-block">
+            <div class="block-subheader">
+              <h3>Microkernel Telemetry</h3>
+              <div class="sub-actions">
+                <button id="btnRefreshTelemetry" class="mini-btn" type="button" title="Refresh pidin &amp; slog2info">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                    <path d="M21 3v6h-6" />
+                  </svg>
+                  <span>Refresh</span>
+                </button>
+                <button id="btnAnalyzeTelemetry" class="mini-btn" type="button" title="Analyze telemetry with AI">
+                  <span>AI Analyze</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="kpi-mini-grid">
+              <div class="kpi-mini">
+                <span class="kpi-label">RAM</span>
+                <span id="kpiMemory" class="kpi-val">—</span>
+              </div>
+              <div class="kpi-mini">
+                <span class="kpi-label">Procs</span>
+                <span id="kpiProcs" class="kpi-val">—</span>
+              </div>
+              <div class="kpi-mini">
+                <span class="kpi-label">Threads</span>
+                <span id="kpiThreads" class="kpi-val">—</span>
+              </div>
+              <div class="kpi-mini">
+                <span class="kpi-label">vCPUs</span>
+                <span id="kpiCpus" class="kpi-val">—</span>
+              </div>
+            </div>
+
+            <div id="telemetryAiPanel" class="ai-inline-card hidden">
+              <div class="ai-inline-header">
+                <span>AI RTOS Health Analysis</span>
+                <button id="btnCloseTelemetryAi" class="icon-close-btn" type="button" title="Dismiss">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6L6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <div id="telemetryAiBody" class="ai-inline-body"></div>
+            </div>
+
+            <div class="table-card">
+              <div class="terminal-label">Threads (<code>pidin</code>)</div>
+              <div class="table-scroll">
+                <table class="studio-table">
+                  <thead>
+                    <tr>
+                      <th>PID</th>
+                      <th>TID</th>
+                      <th>Process</th>
+                      <th>Prio</th>
+                      <th>State</th>
+                    </tr>
+                  </thead>
+                  <tbody id="threadsTableBody">
+                    <tr>
+                      <td colspan="5" class="muted-cell">Click Refresh to inspect live QNX 8.0 threads.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="terminal-card">
+              <div class="terminal-label">System Logs (<code>slog2info</code>)</div>
+              <pre id="slog2Output" class="terminal-pre terminal-slog">No slog2 data loaded yet.</pre>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 5. Bottom Engineering Control Bar (72px on #000000 canvas) -->
+    <footer class="control-bar">
+      <!-- Left: File Badge + Active Filename + Dynamic Build Status -->
+      <div class="control-left">
+        <div class="c-file-badge" aria-hidden="true">C</div>
+        <div class="control-file-meta">
+          <div class="control-file-row">
+            <span id="footerFilename" class="control-filename">01_hello_qnx.c</span>
+            <span id="buildStatusPill" class="build-status-pill status-ready">Ready</span>
+          </div>
+          <span class="control-target-sub">x86_64 · QEMU SSH</span>
+        </div>
+      </div>
+
+      <!-- Center: 3 Engineering Buttons + Live 3-Step Pipeline -->
+      <div class="control-center">
+        <div class="control-buttons">
+          <button id="btnCompileRun" class="cta-primary" type="button" title="Compile with qcc, upload via SFTP, and execute on QNX 8.0 (Ctrl+Enter)">
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+              <polygon points="6,4 20,12 6,20" />
+            </svg>
+            <span>COMPILE &amp; RUN</span>
+          </button>
+
+          <button id="btnCompileOnly" class="cta-secondary" type="button" title="Compile locally with qcc -Vgcc_ntox86_64">
+            <span>Compile Only</span>
+            <span class="cta-kbd">qcc</span>
+          </button>
+
+          <button id="btnAiFix" class="cta-secondary" type="button" title="Explain compiler/runtime error and suggest a fix">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            <span>AI Explain &amp; Fix</span>
+          </button>
+        </div>
+
+        <div class="pipeline-track" aria-label="Deployment Pipeline Status">
+          <span id="pipeCompile" class="pipe-step">
+            <span class="pipe-dot"></span>
+            <span id="pipeCompileText">Compile (qcc)</span>
+          </span>
+          <span class="pipe-arrow" aria-hidden="true">──►</span>
+          <span id="pipeUpload" class="pipe-step">
+            <span class="pipe-dot"></span>
+            <span id="pipeUploadText">Upload (SFTP)</span>
+          </span>
+          <span class="pipe-arrow" aria-hidden="true">──►</span>
+          <span id="pipeExecute" class="pipe-step">
+            <span class="pipe-dot"></span>
+            <span id="pipeExecuteText">Execute (QEMU)</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Right: Strictly Functional Controls + Compact Real SSH Status -->
+      <div class="control-right">
+        <div class="control-right-icons">
+          <button
+            id="btnDownloadFile"
+            class="footer-icon-btn"
+            type="button"
+            title="Download current .c file"
+            aria-label="Download C source file"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+          </button>
+
+          <button
+            id="btnToggleRightPanel"
+            class="footer-icon-btn active"
+            type="button"
+            title="Toggle Output &amp; Telemetry Panel"
+            aria-label="Toggle Right Output Panel"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <line x1="15" y1="3" x2="15" y2="21" />
+            </svg>
+          </button>
+
+          <button
+            id="btnOpenSettingsBottom"
+            class="footer-icon-btn"
+            type="button"
+            title="Settings (SSH &amp; AI Provider)"
+            aria-label="Open Settings"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+        </div>
+        <div id="footerSshStatus" class="footer-ssh-text">SSH: 127.0.0.1:2222 · QNX 8.0</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="settingsTitle">QNX-Pilot AI Settings</h3>
+        <button id="btnCloseSettings" class="icon-close-btn" type="button" aria-label="Close Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="settings-group">
+          <h4>QNX 8.0 SSH &amp; Host Environment</h4>
+          <div class="form-grid">
+            <label>
+              <span>SSH Host</span>
+              <input id="cfgSshHost" type="text" placeholder="127.0.0.1" />
+            </label>
+            <label>
+              <span>SSH Port</span>
+              <input id="cfgSshPort" type="number" placeholder="2222" />
+            </label>
+            <label>
+              <span>SSH Username</span>
+              <input id="cfgSshUser" type="text" placeholder="root" />
+            </label>
+            <label>
+              <span>SSH Password</span>
+              <input id="cfgSshPass" type="password" placeholder="root" />
+            </label>
+          </div>
+          <div class="form-grid form-grid-single">
+            <label>
+              <span>QNX SDP 8.0 Directory (Windows Host)</span>
+              <input id="cfgQnxSdpDir" type="text" placeholder="%USERPROFILE%\qnx800" />
+            </label>
+          </div>
+          <p class="modal-note">
+            Paramiko transport is locked to <code>aes128-ctr</code> + <code>hmac-sha2-256</code> for stable QNX 8.0 QEMU SSH sessions.
+          </p>
+        </div>
+
+        <div class="settings-group">
+          <h4>Zero-Cost &amp; BYOK AI Copilot</h4>
+          <input id="cfgAiProvider" type="hidden" value="none" />
+          <div id="providerTabs" class="provider-tabs" role="tablist" aria-label="AI Provider">
+            <button class="provider-tab active" data-provider="none" type="button" role="tab" aria-selected="true">
+              Zero-Key
+            </button>
+            <button class="provider-tab" data-provider="gemini" type="button" role="tab" aria-selected="false">
+              Gemini
+            </button>
+            <button class="provider-tab" data-provider="groq" type="button" role="tab" aria-selected="false">
+              Groq
+            </button>
+            <button class="provider-tab" data-provider="ollama" type="button" role="tab" aria-selected="false">
+              Ollama
+            </button>
+            <button class="provider-tab" data-provider="custom" type="button" role="tab" aria-selected="false">
+              Custom
+            </button>
+          </div>
+
+          <div id="providerFieldsNone" class="provider-fields">
+            <p class="modal-note">
+              Works offline with zero API keys using local QNX 8.0 rules, templates, and syntax/header patching.
+            </p>
+          </div>
+
+          <div id="providerFieldsGemini" class="provider-fields hidden">
+            <div class="form-grid form-grid-single">
+              <label>
+                <span>Gemini API Key</span>
+                <input id="cfgGeminiKey" type="password" placeholder="AIza..." />
+              </label>
+            </div>
+          </div>
+
+          <div id="providerFieldsGroq" class="provider-fields hidden">
+            <div class="form-grid form-grid-single">
+              <label>
+                <span>Groq API Key</span>
+                <input id="cfgGroqKey" type="password" placeholder="gsk_..." />
+              </label>
+            </div>
+          </div>
+
+          <div id="providerFieldsOllama" class="provider-fields hidden">
+            <div class="form-grid form-grid-single">
+              <label>
+                <span>Ollama Base URL</span>
+                <input id="cfgOllamaUrl" type="text" placeholder="http://localhost:11434" />
+              </label>
+            </div>
+          </div>
+
+          <div id="providerFieldsCustom" class="provider-fields hidden">
+            <div class="preset-row">
+              <span class="preset-label">Presets</span>
+              <div id="customPresets" class="preset-chips">
+                <button class="preset-chip" type="button" data-url="https://api.openai.com/v1" data-model="gpt-4o-mini">OpenAI</button>
+                <button class="preset-chip" type="button" data-url="https://openrouter.ai/api/v1" data-model="openai/gpt-4o-mini">OpenRouter</button>
+                <button class="preset-chip" type="button" data-url="https://api.deepseek.com/v1" data-model="deepseek-chat">DeepSeek</button>
+                <button class="preset-chip" type="button" data-url="https://api.mistral.ai/v1" data-model="mistral-small-latest">Mistral</button>
+                <button class="preset-chip" type="button" data-url="https://api.cerebras.ai/v1" data-model="llama3.1-8b">Cerebras</button>
+              </div>
+            </div>
+            <div class="form-grid form-grid-single">
+              <label>
+                <span>Base URL (OpenAI-Compatible)</span>
+                <input id="cfgCustomBaseUrl" type="text" placeholder="https://api.openai.com/v1" />
+              </label>
+            </div>
+            <div class="form-grid">
+              <label>
+                <span>API Key</span>
+                <input id="cfgCustomApiKey" type="password" placeholder="sk-..." />
+              </label>
+              <label>
+                <span>Model ID</span>
+                <input id="cfgCustomModelId" type="text" placeholder="gpt-4o-mini" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Unified Smart Auto / Custom Model Selection -->
+          <div id="modelConfigGroup" class="model-config-group hidden">
+            <div class="model-select-row">
+              <label class="model-mode-label">
+                <span>Model Selection</span>
+                <select id="cfgModelMode">
+                  <option value="auto">Auto (Best Available Free Model)</option>
+                  <option value="custom">Custom / Paid Model ID</option>
+                </select>
+              </label>
+              <button
+                id="btnFetchModels"
+                class="studio-btn studio-btn-secondary fetch-models-btn"
+                type="button"
+                title="Query live models from the selected provider"
+              >
+                Fetch Live Models
+              </button>
+            </div>
+
+            <div id="customModelWrap" class="form-grid form-grid-single hidden">
+              <label>
+                <span>Custom Model ID</span>
+                <input
+                  id="cfgCustomModel"
+                  type="text"
+                  placeholder="Enter exact model ID (paid tier or pinned version)..."
+                />
+              </label>
+            </div>
+
+            <div id="liveModelsBox" class="live-models-box hidden">
+              <div class="live-models-header">
+                <span id="liveModelsStatus">Live Models</span>
+                <button id="btnUseAutoModel" class="mini-btn" type="button">Use Auto</button>
+              </div>
+              <div id="liveModelsList" class="live-models-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnCancelSettings" class="studio-btn studio-btn-secondary" type="button">Cancel</button>
+        <button id="btnSaveSettings" class="studio-btn studio-btn-primary" type="button">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CodeMirror 5 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

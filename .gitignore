@@ -1,0 +1,42 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local build artifacts (keep build/ directory via .gitkeep)
+build/*
+!build/.gitkeep
+
+# Local configuration & secrets (API keys, SSH passwords)
+.env
+.env.*
+config.json
+config.local.json
+qnx_pilot_settings.json
+
+# QEMU / QNX virtual machine disk & kernel images
+*.qcow2
+*.img
+*.vmdk
+*.raw
+ifs.bin
+
+# Editor & OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env
+*.env
+*secret*
+*api_key*
+__pycache__/
+*.pyc
+build/
+*.qcow2
+*.img
+*.vmdk
+*.iso
+.vscode/
