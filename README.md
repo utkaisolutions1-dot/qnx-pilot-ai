@@ -4,7 +4,25 @@
 
 Built for the **QNX Global Hackathon** (*Category: Developer Tooling & Host Tools*), QNX-Pilot AI removes the friction of getting started with QNX Neutrino 8.0 on Windows. Write native C code in a high-contrast studio IDE, cross-compile with `qcc`, deploy and execute on a QNX 8.0 QEMU target via hardened SSH/SFTP, inspect live microkernel telemetry (`pidin` and `slog2info`), and generate or auto-fix QNX-compliant C code with a zero-cost AI Copilot.
 
+🎥 **Watch the 2-Minute Demo Video:** [QNX-Pilot AI Demo on YouTube](https://www.youtube.com/watch?v=2rs67O3IUfs)
+
 > Want a guided 15-minute hands-on walkthrough? Jump straight into **[CODELAB.md](CODELAB.md)** after completing the prerequisites below.
+
+---
+
+## Screenshots
+
+### 1. One-Click Cross-Compilation & Live Deployment (qcc + SFTP)
+
+![One-Click Cross-Compilation & Live Deployment (qcc + SFTP)](assets/01-compile-run.png)
+
+### 2. Real-Time RTOS Telemetry (pidin & slog2)
+
+![Real-Time RTOS Telemetry (pidin & slog2)](assets/02-telemetry.png)
+
+### 3. Live AI Error Diagnosis & Self-Healing
+
+![Live AI Error Diagnosis & Self-Healing](assets/03-ai-healing.png)
 
 ---
 
