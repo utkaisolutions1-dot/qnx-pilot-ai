@@ -2,7 +2,15 @@
 setlocal
 
 REM Resolve QNX 8.0 QEMU VM directory dynamically (override with QNX_VM_DIR env var)
-if not defined QNX_VM_DIR set "QNX_VM_DIR=%USERPROFILE%\qnx_vm"
+if not defined QNX_VM_DIR (
+    if exist "%USERPROFILE%\qnx_vm" (
+        set "QNX_VM_DIR=%USERPROFILE%\qnx_vm"
+    ) else if exist "C:\qnx_vm" (
+        set "QNX_VM_DIR=C:\qnx_vm"
+    ) else (
+        set "QNX_VM_DIR=%USERPROFILE%\qnx_vm"
+    )
+)
 
 if not exist "%QNX_VM_DIR%\output\disk-qemu.vmdk" (
     echo [ERROR] QNX 8.0 disk image not found at "%QNX_VM_DIR%\output\disk-qemu.vmdk"

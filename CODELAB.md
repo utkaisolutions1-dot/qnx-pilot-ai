@@ -19,7 +19,8 @@ Before launching QNX-Pilot AI, verify that your local host has the free QNX SDP 
      ```
      You should see `Toolchain: gcc   Version: 12.2.0` (or your installed QNX 8.0 GCC toolchain version).
 2. **Confirm your QNX 8.0 QEMU VM image:**
-   - Verify `%USERPROFILE%\qnx_vm\output\disk-qemu.vmdk` and `%USERPROFILE%\qnx_vm\output\ifs.bin` exist (or set `set QNX_VM_DIR=D:\path\to\your\qnx_vm`).
+   - Verify `%USERPROFILE%\qnx_vm\output\disk-qemu.vmdk` and `%USERPROFILE%\qnx_vm\output\ifs.bin` exist (also auto-checked in `C:\qnx_vm`, or override with `set QNX_VM_DIR=D:\path\to\your\qnx_vm`).
+   - If you do not have a QEMU image yet, generate one from a QNX SDP 8.0 shell (`call "%USERPROFILE%\qnx800\qnxsdp-env.bat"`, then run `mkqnximage --type=qemu --arch=x86_64 --build` inside `%USERPROFILE%\qnx_vm`) or download the **QNX 8.0 Quick Start Target Image** from QNX Software Center. Ensure `sshd` is active in the VM with default credentials `root` / `root` (editable in the UI **Settings** modal).
 3. **Install QNX-Pilot AI Python dependencies:**
    ```bat
    cd qnx-pilot-ai

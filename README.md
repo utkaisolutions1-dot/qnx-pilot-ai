@@ -71,7 +71,16 @@ flowchart LR
    - Install **QNX Software Development Platform 8.0** to the default location (`%USERPROFILE%\qnx800` or `C:\qnx800`).
    - Confirm `%USERPROFILE%\qnx800\qnxsdp-env.bat` exists on your machine.
 5. **Prepare Your QNX 8.0 x86_64 QEMU Image:**
-   - Place or generate your QNX 8.0 QEMU target image directory at `%USERPROFILE%\qnx_vm` (must contain `output\disk-qemu.vmdk` and `output\ifs.bin`), or set the `QNX_VM_DIR` environment variable to its path.
+   - Place or generate your QNX 8.0 QEMU target image directory at `%USERPROFILE%\qnx_vm` (or `C:\qnx_vm`, or point `QNX_VM_DIR` to its path). It must contain `output\disk-qemu.vmdk` and `output\ifs.bin`.
+   - **How to create/obtain it:**
+     - **Option A (`mkqnximage` via QNX SDP 8.0):** Open `cmd.exe`, source your SDP environment, and build a QEMU x86_64 image:
+       ```bat
+       call "%USERPROFILE%\qnx800\qnxsdp-env.bat"
+       mkdir "%USERPROFILE%\qnx_vm" && cd /d "%USERPROFILE%\qnx_vm"
+       mkqnximage --type=qemu --arch=x86_64 --build
+       ```
+     - **Option B (QNX Software Center):** Download/export the official **QNX 8.0 Quick Start Target Image** (QEMU x86_64) from QNX Software Center and place `output\disk-qemu.vmdk` and `output\ifs.bin` inside `%USERPROFILE%\qnx_vm`.
+   - **SSH requirement:** Ensure `sshd` is running inside the QNX VM with default credentials `root` / `root` (or configure custom SSH host/port/user/password in the UI **Settings** modal).
 6. **Host Tools Required on Windows 10/11:**
    - **Python 3.12+** in `PATH`.
    - **QEMU for Windows** (`qemu-system-x86_64.exe` installed in `C:\Program Files\qemu`, MSYS2 `C:\msys64\ucrt64\bin`, QNX host tools, or anywhere in `PATH`).
@@ -82,7 +91,7 @@ flowchart LR
 
 ### 1. Clone & Install Dependencies
 ```bat
-git clone https://github.com/<your-org>/qnx-pilot-ai.git
+git clone https://github.com/utkaisolutions1-dot/qnx-pilot-ai.git
 cd qnx-pilot-ai
 scripts\install.bat
 ```
@@ -137,7 +146,7 @@ Click the **Settings** gear icon in the Studio UI to choose your mode:
 QNX-Pilot AI works out of the box with zero hardcoded usernames:
 
 - **`QNX_SDP_DIR`** *(optional)* — Overrides automatic detection of `qnxsdp-env.bat` (checked in `%QNX_SDP_DIR%`, `%QNX_TARGET%`, `%USERPROFILE%\qnx800`, and `C:\qnx800`).
-- **`QNX_VM_DIR`** *(optional)* — Overrides `%USERPROFILE%\qnx_vm` for `scripts\start-qnx.bat` and backend defaults.
+- **`QNX_VM_DIR`** *(optional)* — Overrides automatic detection (`%USERPROFILE%\qnx_vm`, fallback `C:\qnx_vm`) for `scripts\start-qnx.bat` and backend defaults.
 - **`QNX_SSH_HOST` / `QNX_SSH_PORT` / `QNX_SSH_USER` / `QNX_SSH_PASSWORD`** *(optional)* — Defaults to `127.0.0.1`, `2222`, `root`, `root` (also editable in the UI Settings modal).
 
 ---
@@ -162,7 +171,6 @@ qnx-pilot-ai/
 │   ├── install.bat          # Creates .venv and installs Python dependencies
 │   ├── start-qnx.bat        # Auto-detects QEMU and boots QNX 8.0 VM (2222->22)
 │   └── start-app.bat        # Launches uvicorn on http://localhost:8000
-├── build/.gitkeep           # Local temporary build directory (binaries gitignored)
 ├── CODELAB.md               # 15-minute hands-on developer codelab
 ├── requirements.txt
 └── LICENSE                  # MIT License

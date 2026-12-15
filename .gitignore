@@ -5,13 +5,15 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 
-# Local build artifacts (keep build/ directory via .gitkeep)
-build/*
-!build/.gitkeep
+# Local build artifacts
+build/
 
 # Local configuration & secrets (API keys, SSH passwords)
 .env
 .env.*
+*.env
+*secret*
+*api_key*
 config.json
 config.local.json
 qnx_pilot_settings.json
@@ -21,6 +23,7 @@ qnx_pilot_settings.json
 *.img
 *.vmdk
 *.raw
+*.iso
 ifs.bin
 
 # Editor & OS metadata
@@ -28,15 +31,3 @@ ifs.bin
 .idea/
 .DS_Store
 Thumbs.db
-.env
-*.env
-*secret*
-*api_key*
-__pycache__/
-*.pyc
-build/
-*.qcow2
-*.img
-*.vmdk
-*.iso
-.vscode/
